@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Interactif Kahoot!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Kahoot Vibes (Purple brand, vibrant game colors, clean white backgrounds) -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        /* Kahoot Brand Colors */
+        .text-brand { color: #46178f; }
+        .bg-brand { background-color: #46178f; }
+        .hover-bg-brand:hover { background-color: #381272; }
+        
+        .nav-link {
+            @apply px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-purple-700 transition-colors;
+        }
+        .nav-link.active {
+            @apply bg-purple-100 text-purple-800 font-bold;
+        }
+        .section-content {
+            @apply w-full transition-opacity duration-500 ease-in-out;
+        }
+        .tab-button {
+            @apply px-4 py-2 font-medium text-gray-600 rounded-t-lg hover:bg-gray-100 focus:outline-none transition-colors;
+        }
+        .tab-button.active {
+            @apply bg-white text-purple-700 border-b-2 border-purple-700 shadow-sm;
+        }
+        .tab-content {
+            @apply hidden p-6 bg-white rounded-b-lg rounded-tr-lg shadow-md border border-gray-100;
+        }
+        .tab-content.active {
+            @apply block;
+        }
+
+        /* Phone Simulator Styles */
+        .phone-frame {
+            border: 12px solid #333;
+            border-radius: 30px;
+            overflow: hidden;
+            background: #f2f2f2;
+            position: relative;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+        .game-button {
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .game-button:active {
+            transform: scale(0.95);
+        }
+        .shape {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+        /* Custom Shapes with CSS */
+        .shape-triangle {
+            width: 0; height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid white;
+            background: transparent;
+        }
+        .shape-diamond {
+            width: 16px; height: 16px;
+            background: white;
+            transform: rotate(45deg);
+            margin-top: 4px;
+        }
+        .shape-circle {
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+        }
+        .shape-square {
+            width: 18px; height: 18px;
+            background: white;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800 antialiased">
+
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-3xl font-extrabold text-brand tracking-tight">Kahoot!</span>
+                    <span class="ml-2 text-lg font-medium text-gray-500 hidden sm:block">| Guide de Prise en Main</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#accueil" class="nav-link active" data-section="accueil">Accueil</a>
+                        <a href="#concept" class="nav-link" data-section="concept">Le Jeu</a>
+                        <a href="#creation" class="nav-link" data-section="creation">Création</a>
+                        <a href="#lancement" class="nav-link" data-section="lancement">Lancement</a>
+                        <a href="#podium" class="nav-link" data-section="podium">Podium</a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button id="mobile-menu-button" type="button" class="bg-purple-50 inline-flex items-center justify-center p-2 rounded-md text-purple-700 hover:text-purple-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        <span class="sr-only">Menu</span>
+                        <div id="burger-icon" class="block h-6 w-6 relative">
+                            <span class="block w-full h-0.5 bg-current transform transition duration-300 mt-1"></span>
+                            <span class="block w-full h-0.5 bg-current transform transition duration-300 mt-1.5"></span>
+                            <span class="block w-full h-0.5 bg-current transform transition duration-300 mt-1.5"></span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="md:hidden hidden bg-white border-t border-gray-100" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#accueil" class="nav-link block" data-section="accueil">Accueil</a>
+                <a href="#concept" class="nav-link block" data-section="concept">Le Jeu</a>
+                <a href="#creation" class="nav-link block" data-section="creation">Création</a>
+                <a href="#lancement" class="nav-link block" data-section="lancement">Lancement</a>
+                <a href="#podium" class="nav-link block" data-section="podium">Podium</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- Section 1: Accueil -->
+        <section id="accueil" class="section-content min-h-[70vh] flex items-center">
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="animate-fade-in space-y-6">
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Gamification</span>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight">
+                        Apprendre devient <br><span class="text-brand">un jeu.</span>
+                    </h1>
+                    <p class="text-lg text-gray-600">
+                        Transformez vos évaluations en jeux télévisés captivants. Avec Kahoot!, la rapidité compte autant que la justesse, créant une énergie unique dans la classe.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#concept" class="bg-brand hover-bg-brand text-white font-bold px-8 py-3 rounded-full shadow-lg transition transform hover:-translate-y-1">
+                            Tester le simulateur
+                        </a>
+                        <a href="https://kahoot.com" target="_blank" class="bg-white text-gray-700 border border-gray-300 font-bold px-8 py-3 rounded-full hover:bg-gray-50 transition">
+                            Site Officiel
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-8 rounded-2xl shadow-xl border border-purple-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-purple-100 rounded-full opacity-50 blur-xl"></div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                        Le Matériel Requis
+                    </h2>
+                    <div class="space-y-6">
+                        <div class="flex items-start group">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold mr-4 group-hover:bg-brand group-hover:text-white transition-colors">1</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">L'Hôte (Le Professeur)</h3>
+                                <p class="text-gray-600 text-sm mt-1">Un ordinateur relié à un <strong>vidéoprojecteur</strong>. C'est ici que s'affichent les questions.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start group">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center font-bold mr-4 group-hover:bg-pink-600 group-hover:text-white transition-colors">2</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Les Joueurs (Les Élèves)</h3>
+                                <p class="text-gray-600 text-sm mt-1">N'importe quel appareil avec internet (Smartphone, Tablette, PC). Pas besoin de compte, juste un code PIN.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Le Concept (Simulation) -->
+        <section id="concept" class="section-content pt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">La Mécanique : <span class="text-brand">Regarder & Agir</span></h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    La particularité de Kahoot, c'est que la question n'est <strong>pas</strong> sur l'écran de l'élève. L'élève doit lever les yeux vers le tableau pour lire, puis baisser les yeux pour cliquer sur la couleur correspondante.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-200">
+                <div class="bg-gray-900 p-4 text-center text-white text-sm">SIMULATEUR DE JEU</div>
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    
+                    <!-- Screen View (Projector) -->
+                    <div class="p-8 bg-gray-100 flex flex-col justify-center items-center border-b md:border-b-0 md:border-r border-gray-300">
+                        <div class="mb-4 text-gray-500 font-semibold tracking-widest uppercase text-xs">Vue : Écran de la classe (Projecteur)</div>
+                        <div class="bg-white w-full aspect-video rounded-lg shadow-lg p-4 flex flex-col justify-between relative overflow-hidden">
+                            <!-- Timer bar -->
+                            <div class="absolute bottom-0 left-0 h-2 bg-purple-600 w-3/4 opacity-50"></div>
+                            
+                            <h3 class="text-xl md:text-2xl font-bold text-center text-gray-800 mt-2">Quelle est la capitale de la France ?</h3>
+                            
+                            <!-- Image Placeholder -->
+                            <div class="bg-gray-200 h-24 w-40 mx-auto rounded flex items-center justify-center text-gray-400">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 mt-4 text-white text-sm md:text-base font-bold text-center">
+                                <div class="bg-red-500 py-3 rounded shadow flex items-center justify-center"><div class="shape-triangle mr-2"></div> Londres</div>
+                                <div class="bg-blue-500 py-3 rounded shadow flex items-center justify-center"><div class="shape-diamond mr-2"></div> Berlin</div>
+                                <div class="bg-yellow-500 py-3 rounded shadow flex items-center justify-center"><div class="shape-circle mr-2"></div> Madrid</div>
+                                <div class="bg-green-500 py-3 rounded shadow flex items-center justify-center"><div class="shape-square mr-2"></div> Paris</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone View (Student) -->
+                    <div class="p-8 bg-purple-50 flex flex-col items-center justify-center">
+                        <div class="mb-4 text-purple-800 font-semibold tracking-widest uppercase text-xs">Vue : Smartphone Élève</div>
+                        
+                        <div class="phone-frame w-64 h-[500px] flex flex-col">
+                            <div class="bg-gray-100 h-8 w-full border-b border-gray-200 flex justify-between px-4 items-center text-xs text-gray-500">
+                                <span>PIN: 123456</span>
+                                <span>Score: 0</span>
+                            </div>
+                            
+                            <!-- Game Interface -->
+                            <div id="phone-screen-game" class="flex-1 p-2 flex flex-col justify-center gap-2 bg-white">
+                                <div class="text-center text-gray-500 mb-4 text-sm">Sélectionnez la réponse correspondant à l'écran :</div>
+                                <div class="grid grid-cols-2 gap-2 h-64">
+                                    <button onclick="handleAnswer('incorrect')" class="game-button bg-red-500 rounded flex items-center justify-center shadow-md active:shadow-inner"><div class="shape-triangle transform scale-150"></div></button>
+                                    <button onclick="handleAnswer('incorrect')" class="game-button bg-blue-500 rounded flex items-center justify-center shadow-md active:shadow-inner"><div class="shape-diamond transform scale-150"></div></button>
+                                    <button onclick="handleAnswer('incorrect')" class="game-button bg-yellow-500 rounded flex items-center justify-center shadow-md active:shadow-inner"><div class="shape-circle transform scale-150"></div></button>
+                                    <button onclick="handleAnswer('correct')" class="game-button bg-green-500 rounded flex items-center justify-center shadow-md active:shadow-inner"><div class="shape-square transform scale-150"></div></button>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Interface (Hidden by default) -->
+                            <div id="phone-screen-feedback" class="hidden flex-1 flex-col items-center justify-center bg-green-500 text-white p-4 text-center">
+                                <h3 class="text-3xl font-bold mb-2">Correct !</h3>
+                                <p class="text-lg">+ 850 points</p>
+                                <p class="text-sm mt-4 opacity-80">Tu es en 1ère place 🔥</p>
+                                <button onclick="resetSim()" class="mt-8 bg-white text-green-600 px-4 py-2 rounded-full text-sm font-bold shadow hover:bg-gray-100">Question suivante</button>
+                            </div>
+                            
+                            <!-- Incorrect Interface -->
+                            <div id="phone-screen-fail" class="hidden flex-1 flex-col items-center justify-center bg-red-500 text-white p-4 text-center">
+                                <h3 class="text-2xl font-bold mb-2">Oups...</h3>
+                                <p class="text-sm">Rien n'est perdu !</p>
+                                <p class="text-sm mt-4 opacity-80">La bonne réponse était Paris (Carré Vert).</p>
+                                <button onclick="resetSim()" class="mt-8 bg-white text-red-600 px-4 py-2 rounded-full text-sm font-bold shadow hover:bg-gray-100">Question suivante</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Création -->
+        <section id="creation" class="section-content pt-20">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Préparer votre Quiz</h2>
+            
+            <div class="w-full max-w-4xl mx-auto">
+                <div class="flex space-x-1">
+                    <button class="tab-button active" data-tab="create-tab-1">1. Créer un Compte</button>
+                    <button class="tab-button" data-tab="create-tab-2">2. L'Éditeur</button>
+                    <button class="tab-button" data-tab="create-tab-3">3. Paramètres</button>
+                </div>
+                
+                <div id="create-tab-1" class="tab-content active">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-purple-100 p-3 rounded-full text-purple-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Inscription Gratuite</h3>
+                            <p class="text-gray-600 mb-4">Rendez-vous sur <a href="https://create.kahoot.it" target="_blank" class="text-brand underline">create.kahoot.it</a> (attention, c'est différent de kahoot.it qui est pour les joueurs).</p>
+                            <ul class="list-disc list-inside text-gray-600 space-y-1 ml-2">
+                                <li>Choisissez le type de compte : <strong>Enseignant</strong>.</li>
+                                <li>Indiquez votre lieu de travail : <strong>École</strong>.</li>
+                                <li>La version gratuite ("Basic") suffit amplement pour des QCM simples.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="create-tab-2" class="tab-content">
+                     <div class="flex items-start gap-4">
+                        <div class="bg-blue-100 p-3 rounded-full text-blue-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">L'Interface de Création</h3>
+                            <p class="text-gray-600 mb-4">Cliquez sur le bouton bleu "Créer". L'interface est intuitive :</p>
+                            <ol class="list-decimal list-inside text-gray-600 space-y-2">
+                                <li><strong>En haut :</strong> Écrivez votre question.</li>
+                                <li><strong>Au milieu :</strong> Ajoutez une image ou une vidéo (optionnel mais recommandé pour l'engagement).</li>
+                                <li><strong>En bas :</strong> Remplissez les 4 cases réponses et cochez la (ou les) bonne(s).</li>
+                                <li><strong>À droite :</strong> Réglez le minuteur (20s par défaut) et les points.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="create-tab-3" class="tab-content">
+                     <div class="flex items-start gap-4">
+                        <div class="bg-green-100 p-3 rounded-full text-green-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Réglages Importants</h3>
+                            <p class="text-gray-600 mb-2">Avant de sauvegarder, vérifiez :</p>
+                            <ul class="list-disc list-inside text-gray-600 space-y-2">
+                                <li><strong>Visibilité :</strong> Assurez-vous que le Kahoot est "Public" si vous voulez le partager, ou "Privé".</li>
+                                <li><strong>Mode Équipe :</strong> Vous pourrez choisir de jouer en individuel ou en équipe au moment du lancement.</li>
+                                <li><strong>Bibliothèque :</strong> Vous pouvez aussi chercher des Kahoot existants créés par d'autres profs et les dupliquer !</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Lancement (Processus) -->
+        <section id="lancement" class="section-content pt-20">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">En Classe : La "Game Phase"</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-brand transform hover:-translate-y-2 transition duration-300">
+                    <div class="text-6xl font-black text-gray-100 mb-4 absolute top-4 right-4">01</div>
+                    <h3 class="text-xl font-bold text-brand mb-3 relative z-10">Lancer (Prof)</h3>
+                    <p class="text-gray-600 text-sm relative z-10">
+                        Cliquez sur "Play" > "Host" (Enseigner).
+                        Choisissez "Mode Classique".
+                        <br><br>
+                        Un grand <strong>Code PIN</strong> (ex: 458 962) s'affiche à l'écran avec une musique entraînante.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-pink-500 transform hover:-translate-y-2 transition duration-300">
+                     <div class="text-6xl font-black text-gray-100 mb-4 absolute top-4 right-4">02</div>
+                    <h3 class="text-xl font-bold text-pink-600 mb-3 relative z-10">Rejoindre (Élèves)</h3>
+                    <p class="text-gray-600 text-sm relative z-10">
+                        Les élèves vont sur <strong>kahoot.it</strong> (ou l'appli).
+                        <br><br>
+                        Ils entrent le Code PIN, puis leur prénom (ou un pseudo que vous pouvez modérer/bannir en un clic).
+                        Leurs noms apparaissent à l'écran.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-green-500 transform hover:-translate-y-2 transition duration-300">
+                     <div class="text-6xl font-black text-gray-100 mb-4 absolute top-4 right-4">03</div>
+                    <h3 class="text-xl font-bold text-green-600 mb-3 relative z-10">Jouer !</h3>
+                    <p class="text-gray-600 text-sm relative z-10">
+                        Dès que tout le monde est là, cliquez sur "Start".
+                        <br><br>
+                        La question s'affiche. <strong>Plus ils répondent vite, plus ils gagnent de points.</strong>
+                        Entre chaque question, le classement intermédiaire (Podium) maintient le suspense.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Analyse & Podium -->
+        <section id="podium" class="section-content pt-20">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">Après le Jeu : Résultats</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
+                Kahoot! ne sert pas qu'à s'amuser. C'est un outil d'évaluation formative puissant. À la fin, vous pouvez télécharger un fichier Excel détaillé.
+            </p>
+            
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="col-span-1 lg:col-span-2">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4">Visualisation des Réponses (Feedback Immédiat)</h3>
+                    <div class="chart-container bg-slate-50 rounded-lg p-4">
+                        <canvas id="kahootChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-span-1 flex flex-col justify-center space-y-6">
+                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                        <h4 class="font-bold text-red-700">Questions Difficiles</h4>
+                        <p class="text-sm text-red-600 mt-1">Si moins de 30% des élèves réussissent, Kahoot signale une "Question Difficile". C'est le moment de faire une pause et de réexpliquer le concept.</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                        <h4 class="font-bold text-green-700">Le Podium Final</h4>
+                        <p class="text-sm text-green-600 mt-1">Une animation célèbre les 3 meilleurs. C'est un moment de valorisation très apprécié (prévoyez parfois une petite récompense symbolique !).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 mt-20 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+            <p class="mb-4 text-2xl font-bold text-white tracking-tight">Kahoot!</p>
+            <p class="text-sm">Ce guide est un outil de formation indépendant. Kahoot! est une marque déposée.</p>
+            <p class="text-xs mt-4 opacity-50">&copy; 2025 Guide Interactif Enseignant</p>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            function updateActiveLink(targetId) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === `#${targetId}` || link.dataset.section === targetId);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.dataset.section;
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                    updateActiveLink(targetId);
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Tabs Logic
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.dataset.tab;
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    tabContents.forEach(content => {
+                        content.classList.toggle('active', content.id === targetTab);
+                    });
+                });
+            });
+
+            // Chart.js Logic
+            const ctx = document.getElementById('kahootChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Londres', 'Berlin', 'Madrid', 'Paris'],
+                    datasets: [{
+                        label: 'Nombre de réponses',
+                        data: [3, 5, 2, 18], // Data mimicking a clear winner
+                        backgroundColor: [
+                            '#e21b3c', // Kahoot Red
+                            '#1368ce', // Kahoot Blue
+                            '#d89e00', // Kahoot Yellow
+                            '#26890c'  // Kahoot Green
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Résultats : Capitale de la France (18 élèves corrects)',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Phone Simulator Logic
+        function handleAnswer(type) {
+            const gameScreen = document.getElementById('phone-screen-game');
+            const feedbackScreen = document.getElementById('phone-screen-feedback');
+            const failScreen = document.getElementById('phone-screen-fail');
+
+            gameScreen.classList.add('hidden');
+            
+            if (type === 'correct') {
+                feedbackScreen.classList.remove('hidden');
+                feedbackScreen.classList.add('flex');
+            } else {
+                failScreen.classList.remove('hidden');
+                failScreen.classList.add('flex');
+            }
+        }
+
+        function resetSim() {
+            document.getElementById('phone-screen-game').classList.remove('hidden');
+            
+            const feedbackScreen = document.getElementById('phone-screen-feedback');
+            feedbackScreen.classList.add('hidden');
+            feedbackScreen.classList.remove('flex');
+
+            const failScreen = document.getElementById('phone-screen-fail');
+            failScreen.classList.add('hidden');
+            failScreen.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
